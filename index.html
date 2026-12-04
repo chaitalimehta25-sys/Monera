@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4bd8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monera">
+<title>Monera – AI money companion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef1f6;--surface:#fff;--ink:#1b2340;--mute:#5d6685;--line:#d9deea;--acc:#2f4bd8;--acc-ink:#fff;--warn:#c2410c;--ok:#0f766e;--bar:#c9d2f5;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10142a;--surface:#181d38;--ink:#e8ebf8;--mute:#98a1c4;--line:#2b3157;--acc:#8ea2ff;--acc-ink:#10142a;--warn:#fb923c;--ok:#5eead4;--bar:#2d3668}}
+:root[data-theme="dark"]{--bg:#10142a;--surface:#181d38;--ink:#e8ebf8;--mute:#98a1c4;--line:#2b3157;--acc:#8ea2ff;--acc-ink:#10142a;--warn:#fb923c;--ok:#5eead4;--bar:#2d3668}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h2{font-size:1.1rem;margin-bottom:10px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:1.3rem}
+.note{color:var(--mute);font-size:.85rem}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+@media (max-width:560px){.boxes{grid-template-columns:1fr}}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.box .lbl{color:var(--mute);font-size:.9rem}
+.box .sub{color:var(--mute);font-size:.85rem}
+.big{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+.goal{display:flex;gap:8px;flex-wrap:wrap}
+.goal label{font-size:.78rem;color:var(--mute);display:flex;flex-direction:column;gap:2px;flex:1;min-width:110px}
+.goal input{width:100%}
+.goal{align-items:flex-end}
+[hidden]{display:none!important}
+.panel p{margin:0 0 8px}
+.pie{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pie svg{width:170px;min-width:0;flex:none}
+.legend{flex:1;min-width:200px}
+.lg{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;font-size:.92rem;padding:3px 0}
+.lg i{width:12px;height:12px;border-radius:3px;display:block}
+.lg.over .amt{color:var(--warn)}
+#catF{display:block}
+.cin{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;padding:3px 0;font-size:.92rem}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.lockcard{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.lockcard form{flex-direction:column}
+.lockcard input{text-align:center;letter-spacing:.3em;font-size:1.2rem}
+.lockcard button{width:100%}
+.lockcard input{width:100%}
+.lockcard form{flex-wrap:nowrap;align-items:stretch}
+#lock{overflow-y:auto}
+.linkish{background:none!important;border:0!important;color:var(--mute);font-size:.85rem;text-decoration:underline}
+.bank{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.lf{flex-direction:column;align-items:stretch}
+.lf label{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.lf .chk{flex-direction:row;align-items:center}
+.lf .chk input{width:auto}
+.lf select{width:100%}
+html{-webkit-text-size-adjust:100%}
+.lockcard input{letter-spacing:.08em}
+@media (max-width:600px){main{padding:18px 12px 48px}.panel{padding:14px}input,select,button{font-size:16px;min-height:44px}.tx{flex-wrap:wrap}.tx button{min-height:36px;font-size:.85rem}.bank{align-items:flex-start}#lock{align-items:flex-start;padding-top:12vh}}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;margin-top:18px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.chart{overflow-x:auto}
+svg{display:block;width:100%;min-width:480px;height:auto}
+.cat{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:.92rem}
+.track{height:8px;background:var(--bar);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--acc)}
+.over .fill{background:var(--warn)}
+.amt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:.85rem;text-align:right}
+.tip{padding:9px 0;border-top:1px solid var(--line)}
+.tip:first-of-type{border-top:0}
+.tip b{font-weight:500}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{cursor:pointer}
+button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:500}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.tx small{color:var(--mute)}
+.tx button{padding:2px 8px;font-size:.8rem}
+#ans{white-space:pre-wrap;margin-top:12px;min-height:1.5em}
+.row{display:flex;gap:8px}.row input{flex:1}
+.wide{grid-column:1/-1}
+main{max-width:1200px}
+#app{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start}
+#pg{min-width:0}
+#side{position:sticky;top:20px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+#side .brand{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:1.3rem;padding:6px 10px 10px}
+#side button{text-align:left;border:0;background:none;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#side button.on{background:var(--acc);color:var(--acc-ink)}
+.badge{background:var(--warn);color:#fff;border-radius:10px;padding:0 7px;font-size:.75rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stats .lbl{display:block;color:var(--mute);font-size:.85rem}
+.stats b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:1.3rem}
+.rec{border-top:1px solid var(--line);padding:10px 0}
+.rec:first-child{border-top:0}
+.rec b{font-weight:500}
+#chatLog{display:flex;flex-direction:column;gap:10px;margin:12px 0;max-height:52vh;min-height:160px;overflow-y:auto}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--acc);color:var(--acc-ink)}
+.msg.m{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+#chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:.85rem;padding:6px 10px;border-radius:16px}
+.note-i{padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;margin-bottom:8px;font-size:.92rem}
+.note-i.warn{border-left-color:var(--warn)}
+.note-i.unread{background:var(--bg);font-weight:500}
+#side button{justify-content:flex-start;position:relative}
+#side .ico{width:1.5em;text-align:center;flex:none}
+.badge{margin-left:auto}
+#navTgl{padding:6px 10px;font-size:1.1rem;min-height:0}
+#bd{display:none}
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1;min-width:100px;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.seg input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+@media (min-width:821px){#app.sc{grid-template-columns:64px minmax(0,1fr)}#app.sc #side .lab,#app.sc #side .brand,#app.sc #side .note{display:none}#app.sc #side button{justify-content:center}#app.sc #side .badge{position:absolute;top:2px;right:4px;padding:0 5px;font-size:.65rem;margin:0}}
+@media (max-width:820px){#app{display:block}#side{position:fixed;left:0;top:0;bottom:0;width:240px;max-width:82vw;z-index:30;overflow-y:auto;border-radius:0 14px 14px 0;padding-top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-105%);transition:transform .2s}#app.mo #side{transform:none}#app.mo #bd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}}
+</style>
+</head>
+<body>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Unlock Monera"><div class="lockcard"><h1>Monera</h1><p id="lockMsg" class="note" aria-live="polite" style="margin:0"></p>
+<form id="lockF"><input id="pc" type="password" autocomplete="current-password" maxlength="64" placeholder="Passcode" aria-label="Passcode" required><input id="pc2" type="password" autocomplete="new-password" maxlength="64" placeholder="Repeat passcode" aria-label="Repeat passcode"><label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:.85rem;color:var(--mute)"><input type="checkbox" id="pcShow" style="width:auto"> Show passcode</label><button class="pri" id="lockBtn" type="submit">Unlock</button></form>
+<div id="faceRow" hidden style="display:flex;flex-direction:column;gap:8px"><button class="pri" type="button" id="faceBtn">Enable device unlock</button><button type="button" id="faceSkip">Skip for now</button></div>
+<button type="button" id="lockReset" class="linkish">Forgot passcode?</button></div></div>
+<main id="app" hidden>
+<nav id="side" aria-label="Main menu"><div class="brand">Monera</div>
+<button type="button" data-pg="dashboard" aria-label="Dashboard" title="Dashboard"><span class="ico" aria-hidden="true">🏠</span><span class="lab">Dashboard</span></button>
+<button type="button" data-pg="transactions" aria-label="Transactions" title="Transactions"><span class="ico" aria-hidden="true">💳</span><span class="lab">Transactions</span></button>
+<button type="button" data-pg="bills" aria-label="Bills and reserves" title="Bills and reserves"><span class="ico" aria-hidden="true">🧾</span><span class="lab">Bills &amp; reserves</span></button>
+<button type="button" data-pg="goals" aria-label="Saving goals" title="Saving goals"><span class="ico" aria-hidden="true">🎯</span><span class="lab">Saving goals</span></button>
+<button type="button" data-pg="mira" aria-label="Mira AI" title="Mira AI"><span class="ico" aria-hidden="true">✨</span><span class="lab">Mira AI</span></button>
+<button type="button" data-pg="settings" aria-label="Settings" title="Settings"><span class="ico" aria-hidden="true">⚙️</span><span class="lab">Settings</span></button>
+<button type="button" data-pg="notifications" aria-label="Notifications" title="Notifications"><span class="ico" aria-hidden="true">🔔</span><span class="lab">Notifications</span> <span class="badge" id="nBadge" hidden></span></button>
+<button type="button" data-pg="profile" aria-label="My profile" title="My profile"><span class="ico" aria-hidden="true">👤</span><span class="lab">My profile</span></button>
+<div class="note" id="sideName" style="padding:8px 10px"></div></nav>
+<div id="bd"></div>
+<div id="pg">
+<header>
+<div style="display:flex;align-items:center;gap:10px"><button type="button" id="navTgl" aria-label="Toggle menu">☰</button><h1 id="pgTitle">Dashboard</h1></div>
+<span class="note"><span id="today"></span> <button id="lockNow" type="button">Lock</button></span>
+</header>
+
+<section class="panel" id="chatPg" data-pg="mira" style="margin-top:16px"><h2>Mira AI</h2><div class="note">Chat with Mira about your budget, spending and savings goal. With Claude, Mira sees only totals and category amounts, never transaction names. Without Claude, or in on-device mode, she answers on your device. Mira isn’t a licensed financial advisor.</div><div class="row" style="margin-top:10px"><button type="button" id="voiceBtn"></button></div><div class="note" id="voiceMsg" style="margin-top:6px" aria-live="polite"></div><div id="chatLog" aria-live="polite"></div><div id="chips"><button type="button" class="chip" data-q="Where am I overspending this month?">Where am I overspending?</button><button type="button" class="chip" data-q="How can I reach my yearly savings goal sooner?">Reach my goal sooner</button><button type="button" class="chip" data-q="Can I afford a ₹15,000 trip this month?">Can I afford a ₹15,000 trip?</button></div><form class="row" id="chatF"><input id="chatIn" placeholder="Ask Mira anything about your money" aria-label="Message to Mira" autocomplete="off" maxlength="500"><button type="button" id="micBtn" aria-label="Talk to Mira">🎤</button><button class="pri" type="submit" id="chatSend">Send</button></form><button type="button" id="chatClear" class="linkish" style="margin-top:8px">Clear chat</button></section>
+
+<section class="panel" id="askBox" data-pg="dashboard" style="margin-top:16px"><h2>Ask Mira</h2><form class="row" id="dashF"><input id="dashIn" placeholder="Ask Mira a quick question" aria-label="Ask Mira a question" autocomplete="off" maxlength="500"><button class="pri" type="submit" id="dashBtn">Ask</button></form><div class="note" id="dashQ" style="margin-top:10px"></div><div id="dashAns" style="white-space:pre-wrap" aria-live="polite"></div><div class="note" id="dashHint" style="margin-top:6px" hidden>Ask another question and the chat will continue in Mira AI.</div></section>
+
+<section class="boxes" data-pg="dashboard" aria-label="Summary">
+<div class="box"><span class="lbl">Funds available</span><span class="big" id="fund"></span><span class="sub" id="fundSub"></span></div>
+<div class="box"><span class="lbl">Budget for the month</span><span class="big" id="bud"></span><span class="sub" id="budSub"></span><form class="goal" id="budF"><label>Change budget (₹)<input id="budIn" type="number" min="1000" step="1" required></label><button class="pri" id="budBtn" type="submit">Save budget</button></form><span class="sub" id="budMsg" aria-live="polite"></span></div>
+<div class="box"><span class="lbl">Yearly savings goal</span><div><span class="big" id="goalPct"></span> <span class="sub" id="goalGap"></span></div><div class="track"><div class="fill" id="goalFill" style="width:0"></div></div><span class="sub" id="goalSaved"></span></div>
+<div class="box"><span class="lbl">Last transaction</span><span id="lastName" style="font-weight:500;font-size:1.1rem"></span><span class="big" id="lastAmt"></span></div>
+</section>
+
+<section class="panel" id="safeBox" data-pg="dashboard" style="margin-top:16px"><h2>Safe to spend</h2><div class="big" id="safeBig"></div><div class="note" id="safeSub"></div><div id="safeBrk" style="margin-top:10px"></div><div class="note" style="margin-top:8px">Funds available (after money you have set aside), minus unpaid bills and pending payments. Manage these under Bills &amp; reserves.</div></section>
+
+<section class="panel" id="mira" data-pg="dashboard" style="margin-top:16px"><h2>Mira’s Analysis</h2><div id="miraText" aria-live="polite"></div><div class="note" id="miraNote"></div></section>
+
+<section class="panel" data-pg="bills" style="margin-top:16px"><h2>Safe to spend</h2><div class="note" id="billsTop"></div></section>
+<section class="panel" data-pg="bills" style="margin-top:16px"><h2>Savings commitment and cushion</h2><div class="note">Money you enter here leaves your funds available straight away, is kept in the Set aside section below, and shows up in Transactions. Savings also move your yearly goal.</div>
+<form class="row" id="saF" style="margin-top:10px;flex-wrap:wrap"><input id="saAmt" type="number" min="1" step="1" placeholder="Amount for savings (₹)" aria-label="Amount to set aside for savings" required style="flex:1;min-width:150px"><button class="pri" type="submit">Set aside for savings</button></form>
+<div class="note" id="saPrev" style="margin:6px 0 12px" aria-live="polite"></div>
+<form class="row" id="emF" style="flex-wrap:wrap"><input id="emAmt" type="number" min="1" step="1" placeholder="Amount for emergency cushion (₹)" aria-label="Amount to set aside for the emergency cushion" required style="flex:1;min-width:150px"><button class="pri" type="submit">Set aside for emergency</button></form>
+<div class="note" id="emPrev" style="margin-top:6px" aria-live="polite"></div>
+<div class="note" id="coMsg" style="margin-top:8px" aria-live="polite"></div></section>
+<section class="panel" id="setAside" data-pg="bills" style="margin-top:16px"><h2>Set aside</h2><div class="stats"><div><span class="lbl">Savings set aside</span><b id="sSav"></b></div><div><span class="lbl">Emergency fund</span><b id="sEm"></b></div><div><span class="lbl">Set aside this month</span><b id="sMonth"></b></div></div><div id="saLog" style="margin-top:10px"></div></section>
+<section class="panel" data-pg="bills" style="margin-top:16px"><h2>Bills</h2><div class="note">Recurring bills. Unpaid ones are held back from your safe-to-spend until you mark them paid.</div><div id="billList"></div><form class="row" id="billF" style="margin-top:10px;flex-wrap:wrap"><input id="blName" placeholder="Bill name" required aria-label="Bill name" style="flex:2;min-width:140px"><input id="blAmt" type="number" min="1" step="1" placeholder="Amount (₹)" required aria-label="Bill amount" style="width:130px"><input id="blDue" type="number" min="1" max="31" step="1" placeholder="Due day" required aria-label="Due day of month" style="width:100px"><button class="pri" type="submit">Add bill</button></form></section>
+<section class="panel" data-pg="bills" style="margin-top:16px"><h2>Pending payments</h2><div class="note">Payments you have committed to that have not left your account yet.</div><div id="pendList"></div><form class="row" id="pendF" style="margin-top:10px;flex-wrap:wrap"><input id="pdName" placeholder="Payment name" required aria-label="Payment name" style="flex:2;min-width:140px"><input id="pdAmt" type="number" min="1" step="1" placeholder="Amount (₹)" required aria-label="Payment amount" style="width:130px"><button class="pri" type="submit">Add payment</button></form></section>
+<section class="panel" data-pg="goals" style="margin-top:16px"><h2>Yearly savings goal</h2><div class="stats"><div><span class="lbl">Goal</span><b id="gGoal"></b></div><div><span class="lbl">Saved so far</span><b id="gSaved"></b></div><div><span class="lbl">To go</span><b id="gToGo"></b></div><div><span class="lbl">Funds available</span><b id="gFunds"></b></div></div><div class="track" style="margin:12px 0 4px"><div class="fill" id="gFill" style="width:0"></div></div><div class="note" id="gPct"></div><div class="note" style="margin-top:6px">To add money toward your goal, set it aside under Bills &amp; reserves.</div><div class="row" style="margin-top:8px"><button type="button" id="goBills">Set aside money</button></div><div class="goal" style="margin-top:10px"><label>Set yearly goal (₹)<input id="goalIn" type="number" min="0" step="1"></label></div></section>
+<section class="panel" data-pg="goals" style="margin-top:16px"><h2>How to reach it</h2><div class="note">Based on this month’s spending pace. Three ways to close the gap.</div><div id="recs"></div></section>
+
+<section class="panel" data-pg="settings" style="margin-top:16px"><h2>Preferences</h2><form class="lf" id="prF"><div id="thLbl" style="font-size:.92rem">Appearance</div><div class="seg" role="radiogroup" aria-labelledby="thLbl"><label><input type="radio" name="th" value="light"><span>☀️ Light</span></label><label><input type="radio" name="th" value="dark"><span>🌙 Dark</span></label><label><input type="radio" name="th" value="system"><span>🖥️ Match device</span></label></div><label class="chk"><input type="checkbox" id="prAlerts"> Budget alerts</label><label class="chk"><input type="checkbox" id="prGoal"> Savings goal updates</label><label class="chk"><input type="checkbox" id="prBank"> Bank transaction alerts</label><label class="chk"><input type="checkbox" id="prLocal"> Answer on this device only (don’t use Claude)</label><div class="row"><button type="button" id="reset">Reset sample data</button></div></form></section>
+
+<section class="panel" id="link" data-pg="settings" style="margin-top:16px"><h2>Link your account <span class="badge" style="margin-left:8px">DEMO</span></h2>
+<div class="note">This is a demo, not a real bank connection. The OTP is fixed, the transactions are simulated and nothing is sent to any bank. Use any made-up 10-digit number and don’t enter real banking details.</div>
+<div id="linkSteps" style="margin-top:8px;font-size:.9rem"></div><div class="track" style="margin:6px 0 12px"><div class="fill" id="linkFill" style="width:0"></div></div>
+<form class="lf" id="linkF">
+<div data-s="1"><label>Choose your bank<select id="bankSel"><option>HDFC Bank</option><option>State Bank of India</option><option>ICICI Bank</option><option>Axis Bank</option></select></label></div>
+<div data-s="2" hidden><label>Mobile number registered with the bank<input id="lkPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="10-digit number"></label></div>
+<div data-s="3" hidden><label>6-digit OTP from your bank<input id="lkOtp" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="OTP"></label><div class="note">Demo OTP: 123456</div></div>
+<div data-s="4" hidden><label class="chk"><input type="checkbox" id="lkC1"> Share my last 90 days of transactions</label><label class="chk"><input type="checkbox" id="lkC2"> Detect and categorize new transactions automatically</label><div class="note">You can unlink at any time.</div></div>
+<div class="row"><button type="button" id="lkBack">Back</button><button class="pri" type="submit" id="lkNext">Continue</button></div></form>
+<div id="linkDone" hidden><div id="linkSum" style="margin-bottom:10px"></div><div class="row"><button type="button" id="syncNow">Sync now</button><button type="button" id="bankBtn">Unlink</button></div></div>
+<div class="note" id="linkMsg" style="margin-top:8px" aria-live="polite"></div></section>
+
+<section class="panel" data-pg="settings" style="margin-top:16px"><h2>About this prototype</h2><div class="note" style="line-height:1.6">Bank linking is a demo with simulated transactions. The passcode and device unlock protect this screen in your browser only. This has not had a security audit, so don’t rely on it to protect real money or real account details. Mira’s answers come from your own figures and are not financial advice; questions about investing, tax or loans need a licensed professional. A production version needs a secure backend: server-side sign-in, a licensed bank-data provider, and AI calls made from the server so no secret key ever sits in the browser.</div></section>
+
+<section class="panel" id="notesPg" data-pg="notifications" style="margin-top:16px"><h2>Notifications</h2><div class="row" style="margin-bottom:10px"><button type="button" id="notesRead">Mark all as read</button></div><div id="notesList"></div></section>
+
+<section class="panel" data-pg="profile" style="margin-top:16px"><h2>My profile</h2><form class="lf" id="proF"><label>Name<input id="pName" maxlength="60" autocomplete="name"></label><label>Email<input id="pMail" type="email" maxlength="120" autocomplete="email"></label><div class="note" id="pBank"></div><div class="row"><button class="pri" type="submit">Save profile</button></div><div class="note" id="pMsg" aria-live="polite"></div></form></section>
+
+<div class="grid">
+<section class="panel" data-pg="dashboard"><h2>Budgets this month</h2><div id="cats"></div><button type="button" id="catEdit" style="margin-top:10px">Edit category budgets</button><form id="catF" hidden style="margin-top:10px"><div id="catInputs"></div><div class="note" id="catMsg" aria-live="polite"></div><div class="row" style="margin-top:8px"><button class="pri" type="submit">Save budgets</button><button type="button" id="catCancel">Cancel</button></div></form></section>
+<section class="panel" data-pg="dashboard">
+<h2>What stands out</h2><div id="tips"></div>
+</section>
+<section class="panel wide" data-pg="transactions">
+<h2>Transactions</h2>
+<div class="bank"><span id="bankStatus" class="note"></span></div>
+<div class="note" id="bankMsg" aria-live="polite" style="margin-bottom:10px">Demo feed: bank transactions are simulated. A real bank link needs a bank-data provider such as an Account Aggregator.</div>
+<form id="addf">
+<input id="d" placeholder="What was it? e.g. Swiggy dinner" required aria-label="Description" style="flex:2;min-width:180px">
+<input id="a" type="number" min="1" step="1" placeholder="Amount (₹)" required aria-label="Amount in rupees" style="width:140px">
+<select id="c" aria-label="Category"><option value="">Auto-categorize</option></select>
+<button class="pri" type="submit">Add spend</button>
+</form>
+<div id="addMsg" class="note" style="margin-top:6px" aria-live="polite"></div>
+<div id="txs" style="margin-top:10px;max-height:420px;overflow-y:auto"></div>
+</section>
+</div>
+</div>
+</main>
+<script>
+(function(){
+var RLS=null;try{RLS=window.localStorage}catch(e){}
+var MEM={},vk=null,VK0='ledgerlight-v1-vault',pq=Promise.resolve();
+function rg(k){try{return RLS?RLS.getItem(k):null}catch(e){return null}}
+function rs(k,v){try{if(RLS)RLS.setItem(k,v)}catch(e){}}
+function persist(){if(!vk)return;var key=vk,data=JSON.stringify(MEM);pq=pq.then(function(){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(data)).then(function(ct){var o=new Uint8Array(12+ct.byteLength);o.set(iv);o.set(new Uint8Array(ct),12);rs(VK0,b64(o))})}).catch(function(){})}
+var localStorage={getItem:function(k){if(k==='ledgerlight-v1-lock2')return rg(k);return MEM[k]===undefined?null:MEM[k]},setItem:function(k,v){if(k==='ledgerlight-v1-lock2'){rs(k,v);return}MEM[k]=v;persist()},removeItem:function(k){delete MEM[k];persist()}};
+var CATS=['Food','Rent','Transport','Shopping','Bills','Health','Fun','Other'];
+var RULES={Food:/swiggy|zomato|grocer|cafe|restaurant|bigbasket|dmart|lunch|dinner|coffee|chai/i,Rent:/rent|landlord/i,Transport:/uber|ola|metro|fuel|petrol|train|taxi|auto|bus|irctc/i,Shopping:/amazon|flipkart|myntra|shirt|shoes|mall/i,Bills:/electric|wifi|broadband|recharge|airtel|jio|insurance|water|gas/i,Health:/pharm|doctor|clinic|gym|medic/i,Fun:/movie|netflix|spotify|concert|trip|game|bar/i};
+var BUD0={Food:12000,Rent:25000,Transport:4000,Shopping:6000,Bills:5000,Health:3000,Fun:4000,Other:3000};
+var INCOME=85000;
+var now=new Date(),Y=now.getFullYear(),M=now.getMonth(),T=now.getDate(),DIM=new Date(Y,M+1,0).getDate();
+var KEY='ledgerlight-v1';
+function inr(n){return '₹'+Math.round(n).toLocaleString('en-IN')}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function seed(){var s=[['Rent',1,25000,'Monthly rent'],['Bills',3,1800,'Broadband'],['Food',2,640,'Swiggy dinner'],['Food',4,2100,'DMart groceries'],['Transport',5,420,'Uber to office'],['Shopping',6,3200,'Amazon order'],['Fun',8,799,'Netflix and movie'],['Food',9,520,'Cafe lunch'],['Health',11,1400,'Pharmacy'],['Transport',12,1500,'Fuel'],['Food',13,3300,'Weekend groceries'],['Bills',15,2200,'Electricity'],['Shopping',17,4100,'Myntra shoes'],['Fun',19,2600,'Concert tickets'],['Food',20,900,'Zomato'],['Transport',21,380,'Metro card'],['Food',22,1250,'Restaurant dinner'],['Other',23,1700,'Gift']];
+return s.filter(function(r){return r[1]<=T}).map(function(r,i){return{id:i+1,day:r[1],cat:r[0],amt:r[2],desc:r[3]}})}
+var tx;
+try{tx=JSON.parse(localStorage.getItem(KEY))}catch(e){tx=null}
+if(!Array.isArray(tx))tx=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var G={goal:300000};
+try{var gs=JSON.parse(localStorage.getItem(KEY+'-goal'));if(gs&&gs.goal>=0)G={goal:gs.goal}}catch(e){}
+var BASE=62000,B={total:BASE,edited:''},BUD={},MK=Y+'-'+(M+1),pend=false;
+try{var bs=JSON.parse(localStorage.getItem(KEY+'-budget'));if(bs&&bs.total>0)B=bs}catch(e){}
+function applyBud(){CATS.forEach(function(c){BUD[c]=B.cats&&B.cats[c]>=0?B.cats[c]:Math.round(BUD0[c]*B.total/BASE)})}
+applyBud();
+var HIST=[14200,16800,12500,18900,15300,17100,13800,19400,16200,15600,15000,15000];
+var SV={m:{},e:{},log:[]};
+try{var ss=JSON.parse(localStorage.getItem(KEY+'-sav'));if(ss&&ss.m)SV=ss}catch(e){}SV.e=SV.e||{};SV.log=SV.log||[];
+function svMonth(){return SV.m[MK]||0}
+function emMonth(){return SV.e[MK]||0}
+function movedNow(){return svMonth()+emMonth()}
+function emTotal(){var t=0;for(var k in SV.e)t+=SV.e[k];return t}
+function saveSV(){try{localStorage.setItem(KEY+'-sav',JSON.stringify(SV))}catch(e){}}
+function svTotal(){var t=0;for(var k in SV.m)t+=SV.m[k];return t}
+function savedSoFar(){var p=0;for(var i=0;i<M;i++)p+=HIST[i];return p+svTotal()}
+function pctOf(a){return G.goal>0?Math.min(100,Math.round(a/G.goal*100)):0}
+var miraAI={k:'',t:''},miraReq='',miraTimer;
+function setLines(a){var el=$('miraText');el.textContent='';a.forEach(function(t){var p=document.createElement('p');p.textContent=t;el.appendChild(p)})}
+function localMira(c){var up=c.budget?Math.round(c.spent/c.budget*100):0,o=[];
+o.push('You have '+inr(c.safe)+' safe to spend (of '+inr(c.funds)+' available) and have used '+up+'% of your '+inr(c.budget)+' budget'+(c.projectedSpend>c.budget?', on pace to overshoot it by '+inr(c.projectedSpend-c.budget):', on track to stay within it')+'.');
+o.push((c.goalToGo<=0?'You’ve reached your yearly savings goal of '+inr(c.goal):'You’re '+c.goalPct+'% of the way to your yearly goal with '+inr(c.goalToGo)+' to go')+(c.lastName?', and your last spend, '+c.lastName+', was '+inr(c.lastAmt)+'.':'.'));
+return [o.join(' ')]}
+function showMira(c){var k=JSON.stringify(c);
+if(miraAI.k===k){setLines([miraAI.t]);$('miraNote').textContent='Written by Mira from the four boxes above.';return}
+setLines(localMira(c));$('miraNote').textContent='';
+if(miraReq===k)return;miraReq=k;clearTimeout(miraTimer);
+miraTimer=setTimeout(function(){(PR.local?Promise.resolve(null):getSample()).then(function(sm){if(!sm||miraReq!==k)return;return sm('You are Mira, the friendly AI inside the money app Monera. Read the four summary boxes below (funds available, monthly budget, yearly savings goal progress, last transaction) and write an analysis of at most 2 sentences (never more) in plain text, in Indian rupees (₹), covering the key point and one next step. Use only this data. You are not a licensed advisor.\nDATA: '+JSON.stringify(Object.assign({},c,{lastName:null})),{modelTier:'quick'}).then(function(r){if(miraReq===k){miraAI={k:k,t:(r.text.match(/[^.!?]+[.!?]+/g)||[r.text]).slice(0,2).join(' ').trim()};showMira(c)}})}).catch(function(){})},3000)}
+CATS.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;$('c').appendChild(o)});
+
+function stats(){
+var by={};CATS.forEach(function(c){by[c]=0});
+var perDay=[];for(var i=0;i<=DIM;i++)perDay.push(0);
+var spent=0;tx.forEach(function(t){by[t.cat]+=t.amt;perDay[t.day]+=t.amt;spent+=t.amt});
+var totalBud=CATS.reduce(function(a,c){return a+BUD[c]},0);
+var fixed=by.Rent+by.Bills;
+var varSpent=spent-fixed,varDays=Math.max(T,1);
+var proj=fixed+(varSpent/varDays)*DIM;
+return{by:by,perDay:perDay,spent:spent,totalBud:totalBud,proj:proj+obl().bills+obl().pend,left:INCOME-spent-movedNow(),bills:obl().bills,pend:obl().pend,safe:INCOME-spent-movedNow()-obl().bills-obl().pend}}
+
+function render(){
+var s=stats();
+$('fund').textContent=inr(s.left);
+$('fundSub').textContent='of '+inr(INCOME)+' income, after '+inr(s.spent)+' spent'+(movedNow()?' and '+inr(movedNow())+' set aside':'');
+$('bud').textContent=inr(s.totalBud);
+$('budSub').textContent=s.totalBud>=s.spent?inr(s.totalBud-s.spent)+' still unspent':'Over budget by '+inr(s.spent-s.totalBud);
+var sv=savedSoFar(s);
+var pct=G.goal>0?Math.min(100,Math.round(sv/G.goal*100)):0;
+$('goalPct').textContent=pct+'%';
+$('goalFill').style.width=pct+'%';
+$('goalGap').textContent=sv>=G.goal?'Goal reached':inr(G.goal-sv)+' to go';
+$('goalSaved').textContent='Saved so far: '+inr(sv)+', calculated by Monera';
+var last=tx.slice().sort(function(a,b){return b.day-a.day||b.id-a.id})[0];
+$('lastName').textContent=last?last.desc:'No transactions yet';
+$('lastAmt').textContent=last?inr(last.amt):'';
+var can=B.edited!==MK;
+$('budF').hidden=!can;
+if(!pend)$('budMsg').textContent=can?'You can change this once this month, one time only.':'Updated this month. You can change it again next month.';
+showMira({funds:s.left,safe:s.safe,income:INCOME,daysLeft:DIM-T,budget:s.totalBud,spent:s.spent,projectedSpend:Math.round(s.proj),saved:Math.round(sv),goal:G.goal,goalPct:pct,goalToGo:Math.max(0,G.goal-sv),lastName:last?last.desc:null,lastAmt:last?last.amt:null});
+// categories
+var COL=['#2f4bd8','#0f766e','#d97706','#9333ea','#dc2626','#0891b2','#65a30d','#db2777'];
+var a0=-Math.PI/2,paths='';
+CATS.forEach(function(c,i){var fr=BUD[c]/s.totalBud,a1=a0+fr*2*Math.PI,x0=60+55*Math.cos(a0),y0=60+55*Math.sin(a0),x1=60+55*Math.cos(a1),y1=60+55*Math.sin(a1);
+paths+='<path d="M60 60L'+x0.toFixed(2)+' '+y0.toFixed(2)+'A55 55 0 '+(fr>.5?1:0)+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+'Z" fill="'+COL[i]+'" stroke="var(--surface)" stroke-width="1.5"><title>'+c+': '+inr(BUD[c])+'</title></path>';a0=a1});
+$('cats').innerHTML='<div class="pie"><svg viewBox="0 0 120 120" role="img" aria-label="Budget split by category">'+paths+'</svg><div class="legend">'+CATS.map(function(c,i){return '<div class="lg'+(s.by[c]>BUD[c]?' over':'')+'"><i style="background:'+COL[i]+'"></i><span>'+c+'</span><span class="amt">'+inr(s.by[c])+' / '+inr(BUD[c])+'</span></div>'}).join('')+'</div></div>';
+// tips
+var tips=[],over=CATS.filter(function(c){return s.by[c]>BUD[c]});
+over.forEach(function(c){tips.push('<b>'+c+'</b> is '+inr(s.by[c]-BUD[c])+' over budget.')});
+var near=CATS.filter(function(c){return c!=='Rent'&&s.by[c]/BUD[c]>.8&&s.by[c]<=BUD[c]});
+near.forEach(function(c){tips.push('<b>'+c+'</b> has used '+Math.round(s.by[c]/BUD[c]*100)+'% of its budget with '+(DIM-T)+' days left.')});
+var sr=(INCOME-s.proj)/INCOME;
+tips.push('Projected savings this month: <b>'+inr(INCOME-s.proj)+'</b> ('+Math.round(sr*100)+'% of income).');
+var big=tx.slice().sort(function(a,b){return b.amt-a.amt}).filter(function(t){return t.cat!=='Rent'})[0];
+if(big)tips.push('Biggest non-rent spend: <b>'+esc(big.desc)+'</b>, '+inr(big.amt)+'.');
+$('tips').innerHTML=tips.slice(0,5).map(function(t){return '<div class="tip">'+t+'</div>'}).join('');
+// tx list
+$('txs').innerHTML=allTx().sort(function(a,b){return b.day-a.day||b.id-a.id}).map(function(t){
+return '<div class="tx"><span>'+esc(t.desc)+'<br><small>'+(t.tr?'Moved out of funds':t.cat)+', '+t.day+' '+now.toLocaleString('en-IN',{month:'short'})+(t.src==='bank'?', demo bank feed':'')+'</small></span><span>'+(t.tr?'−':'')+inr(t.amt)+(t.tr?'':' <button type="button" data-id="'+t.id+'" aria-label="Delete '+esc(t.desc)+'">Delete</button>')+'</span></div>'}).join('')||'<div class="note">No spending yet. Add your first transaction above.</div>';renderPages(s,sv)}
+
+$('txs').addEventListener('click',function(e){var id=e.target.getAttribute&&e.target.getAttribute('data-id');if(!id)return;tx=tx.filter(function(t){return String(t.id)!==id});save();render()});
+$('reset').addEventListener('click',function(){tx=seed();save();OB=seedObl();saveObl();SV={m:{},e:{},log:[]};saveSV();render()});
+
+function getSample(){return (window.claude&&claude.use)?claude.use('sample').catch(function(){return null}):Promise.resolve(null)}
+function ruleCat(d){for(var c in RULES)if(RULES[c].test(d))return c;return null}
+
+$('addf').addEventListener('submit',function(e){
+e.preventDefault();
+var desc=$('d').value.trim(),amt=Number($('a').value),cat=$('c').value;
+if(!desc||!(amt>0))return;
+function done(c,how){tx.push({id:Date.now(),day:T,cat:c,amt:amt,desc:desc});save();$('d').value='';$('a').value='';$('addMsg').textContent=how?'Filed under '+c+' ('+how+').':'Added to '+c+'.';render()}
+if(cat)return done(cat);
+var r=ruleCat(desc);if(r)return done(r,'matched by keyword');
+$('addMsg').textContent='Asking Claude to categorize…';
+getSample().then(function(s){
+if(!s)return done('Other','no match found');
+return s.json('Classify this personal expense into exactly one of: '+CATS.join(', ')+'. Expense: "'+desc.replace(/"/g,'')+'". Reply as JSON {"cat":"<category>"} only.',{modelTier:'quick'}).then(function(j){var c=j&&CATS.indexOf(j.cat)>-1?j.cat:'Other';done(c,'chosen by AI')})
+}).catch(function(){done('Other','no match found')})});
+
+function legacyAsk(e){
+e.preventDefault();var q=$('q').value.trim();if(!q)return;
+var a=$('ans');a.textContent='Thinking…';
+var s=stats();
+var ctx={month:now.toLocaleString('en-IN',{month:'long'}),dayOfMonth:T,daysInMonth:DIM,monthlyIncome:INCOME,spentSoFar:s.spent,leftSoFar:s.left,totalBudget:s.totalBud,projectedMonthSpend:Math.round(s.proj),byCategory:s.by,budgets:BUD};
+getSample().then(function(sm){
+if(!sm){a.textContent='Mira needs Claude access in this viewer. Your projected savings are '+inr(INCOME-s.proj)+' this month.';return}
+return sm('You are Mira, a careful, friendly personal finance coach inside the Monera app. Use only the data below. Currency is Indian rupees (₹). Answer in at most 2 short sentences (under 40 words), plain text, no markdown, with a concrete number where possible. You are not a licensed advisor.\nDATA: '+JSON.stringify(ctx)+'\nQUESTION: '+q,{modelTier:'default',cache:false,onText:function(r){a.textContent=short2(r.text)}}).then(function(r){a.textContent=short2(r.text)})
+}).catch(function(err){a.textContent=(err&&err.code==='not_granted')?'Permission to ask Claude was declined, so Mira’s AI answers are off.':'Couldn’t get an answer just now. Try again in a moment.'})}
+
+$('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('goalIn').value=G.goal;
+$('goalIn').addEventListener('change',function(){var v=Number($('goalIn').value);if(!(v>=0))return;G={goal:v};try{localStorage.setItem(KEY+'-goal',JSON.stringify(G))}catch(e){}render()});
+$('budIn').value=B.total;
+$('budIn').addEventListener('input',function(){if(pend){pend=false;$('budBtn').textContent='Save budget';render()}});
+$('budF').addEventListener('submit',function(e){e.preventDefault();var v=Math.round(Number($('budIn').value));if(!(v>=1000)||B.edited===MK)return;
+if(!pend){pend=true;$('budBtn').textContent='Confirm ₹'+v.toLocaleString('en-IN');$('budMsg').textContent='This can’t be changed again until next month. Press confirm to lock it in.';return}
+B={total:v,edited:MK,cats:scaleTo(v)};try{localStorage.setItem(KEY+'-budget',JSON.stringify(B))}catch(e){}
+pend=false;$('budBtn').textContent='Save budget';applyBud();render()});
+function short2(t){return (t.match(/[^.!?]+[.!?]+/g)||[t]).slice(0,2).join(' ').trim()}
+function curTotal(){var t=0;CATS.forEach(function(c){t+=BUD[c]});return t}
+function scaleTo(total){var sum=curTotal(),n={},acc=0;CATS.forEach(function(c){n[c]=sum>0?Math.round(BUD[c]*total/sum):Math.round(total/CATS.length);acc+=n[c]});n.Rent+=total-acc;return n}
+function catInputs(){return [].slice.call($('catInputs').querySelectorAll('input'))}
+function catSum(){var t=0;catInputs().forEach(function(i){t+=Math.max(0,Math.round(Number(i.value)||0))});var cur=curTotal(),d=cur-t;$('catMsg').textContent='Total '+inr(t)+' of '+inr(cur)+(d===0?'. Ready to save.':d>0?'. '+inr(d)+' left to assign.':'. '+inr(-d)+' over, so lower another category.');return d}
+function closeCat(){$('catF').hidden=true;$('catEdit').hidden=false}
+$('catEdit').addEventListener('click',function(){var h='';CATS.forEach(function(c){h+='<label class="cin"><span>'+c+'</span><input type="number" min="0" step="1" data-c="'+c+'" value="'+BUD[c]+'" aria-label="'+c+' budget"></label>'});$('catInputs').innerHTML=h;$('catF').hidden=false;$('catEdit').hidden=true;catSum()});
+$('catInputs').addEventListener('input',catSum);
+$('catCancel').addEventListener('click',closeCat);
+$('catF').addEventListener('submit',function(e){e.preventDefault();if(catSum()!==0)return;var n={};catInputs().forEach(function(i){n[i.getAttribute('data-c')]=Math.max(0,Math.round(Number(i.value)||0))});B.cats=n;try{localStorage.setItem(KEY+'-budget',JSON.stringify(B))}catch(e){}applyBud();closeCat();render()});
+var BK={on:false,bank:''};
+try{var bk=JSON.parse(localStorage.getItem(KEY+'-bank'));if(bk&&bk.on)BK=bk}catch(e){}
+var FEED=[['Swiggy order',250,900],['Zomato dinner',300,1100],['Uber ride',120,650],['Amazon purchase',400,3500],['Airtel recharge',299,799],['Apollo Pharmacy',150,1200],['BigBasket groceries',600,2800],['Netflix subscription',199,649],['IRCTC ticket',350,2200],['Spotify',119,199]];
+function pullBank(n){var g=[];for(var i=0;i<n;i++){var f=FEED[Math.floor(Math.random()*FEED.length)],a=Math.round(f[1]+Math.random()*(f[2]-f[1]));tx.push({id:Date.now()+i,day:T,cat:ruleCat(f[0])||'Other',amt:a,desc:f[0],src:'bank'});g.push(f[0]+', '+inr(a))}
+BK.last=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});save();return g}
+function saveBK(){try{localStorage.setItem(KEY+'-bank',JSON.stringify(BK))}catch(e){}}
+function bankUI(){$('bankSel').hidden=BK.on;$('bankBtn').textContent=BK.on?'Unlink':'Link account';$('bankStatus').textContent=BK.on?'Linked to '+BK.bank+' (demo feed). Last synced '+(BK.last||'just now')+'.':'No bank account linked. Link one in Settings.';lkRender()}
+$('bankBtn').addEventListener('click',function(){var m;if(BK.on){BK={on:false,bank:''};m='Bank unlinked. Your existing transactions stay in the list.'}else{BK={on:true,bank:$('bankSel').value};m='Linked. Detected '+pullBank(3).length+' recent transactions.'}saveBK();$('bankMsg').textContent=m;bankUI();render()});
+setInterval(function(){if(!unlocked||!BK.on)return;if(Math.random()<.6){$('bankMsg').textContent='New bank transaction detected: '+pullBank(1)[0]+'.'}else{BK.last=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}saveBK();bankUI();render()},30000);
+bankUI();
+var CAN=!!(window.crypto&&window.crypto.subtle),LK=KEY+'-lock2',LS=null,unlocked=false,fails=0,lockedUntil=0,faceMode='',hiddenAt=0;
+try{LS=JSON.parse(localStorage.getItem(LK))}catch(e){}
+function saveLS(){try{localStorage.setItem(LK,JSON.stringify(LS))}catch(e){}}
+function b64(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function hashPc(p,salt){return crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:400000,hash:'SHA-256'},k,512)}).then(function(bits){var a=new Uint8Array(bits);return crypto.subtle.importKey('raw',a.slice(32),'AES-GCM',false,['encrypt','decrypt']).then(function(key){return{h:b64(a.slice(0,32)),key:key}})})}
+async function faceEnroll(){if(!window.PublicKeyCredential||!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))throw new Error('unavailable');
+var c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Monera'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'monera-user',displayName:'Monera user'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+LS.face=b64(c.rawId);saveLS()}
+async function faceVerify(){await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(LS.face),transports:['internal']}],userVerification:'required',timeout:60000}})}
+function loadVault(){var s=rg(VK0);MEM={};var p=Promise.resolve();if(s){var raw=unb64(s);p=crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},vk,raw.slice(12)).then(function(d){MEM=JSON.parse(new TextDecoder().decode(d))})}
+return p.then(function(){try{if(RLS)Object.keys(RLS).forEach(function(k){if(k.indexOf(KEY)!==0||k===LK||k===VK0)return;if(k!==KEY+'-lock'&&MEM[k]===undefined)MEM[k]=RLS.getItem(k);RLS.removeItem(k)})}catch(e){}})}
+function reloadState(){try{tx=JSON.parse(localStorage.getItem(KEY))}catch(e){tx=null}if(!Array.isArray(tx))tx=seed();
+G={goal:300000};try{var g2=JSON.parse(localStorage.getItem(KEY+'-goal'));if(g2&&g2.goal>=0)G={goal:g2.goal}}catch(e){}
+B={total:BASE,edited:''};try{var b2=JSON.parse(localStorage.getItem(KEY+'-budget'));if(b2&&b2.total>0)B=b2}catch(e){}
+SV={m:{},e:{},log:[]};try{var s2=JSON.parse(localStorage.getItem(KEY+'-sav'));if(s2&&s2.m)SV=s2}catch(e){}SV.e=SV.e||{};SV.log=SV.log||[];
+BK={on:false,bank:''};try{var k2=JSON.parse(localStorage.getItem(KEY+'-bank'));if(k2&&k2.on)BK=k2}catch(e){}
+applyBud();$('budIn').value=B.total;$('goalIn').value=G.goal;bankUI();loadPrefs();loadObl()}
+function openApp(){if(!vk&&CAN)return;(vk?loadVault():Promise.resolve()).then(function(){reloadState();unlocked=true;$('lock').hidden=true;$('app').hidden=false;lkRender();render();persist();idle()}).catch(function(){showLock();$('lockMsg').textContent='Couldn’t open your saved data. Enter your passcode again.'})}
+function showLock(){unlocked=false;vk=null;MEM={};stopSay();$('app').classList.remove('mo');$('app').hidden=true;$('lock').hidden=false;$('faceRow').hidden=true;$('lockF').hidden=false;$('faceBtn').hidden=false;$('faceSkip').hidden=false;$('pc').value='';$('pc2').value='';
+var su=!LS;$('pc2').hidden=!su;$('pc2').required=su;$('lockBtn').textContent=su?'Create passcode':'Unlock';$('lockReset').hidden=su;$('lockReset').textContent='Forgot passcode?';
+$('lockMsg').textContent=su?'Welcome. Create a passcode of at least 6 characters. Longer is stronger.':'Enter your passcode'+(LS.face?', then confirm with your device.':'.');$('pcShow').checked=false;$('pc').type='password';$('pc2').type='password';$('pc').focus();
+if(!CAN){$('lockF').hidden=true;$('faceRow').hidden=false;$('faceBtn').hidden=true;$('faceSkip').hidden=false;$('faceSkip').textContent='Continue without saving';$('lockReset').hidden=true;$('lockMsg').textContent='This browser can’t protect a passcode, so Monera can’t save your data here. You can still use the app, but nothing is kept after you close it.'}}
+$('lockF').addEventListener('submit',function(e){e.preventDefault();var p=$('pc').value;if(p.length<6||p.length>64){$('lockMsg').textContent='Use 6 to 64 characters.';return}
+if(!LS){if(p!==$('pc2').value){$('lockMsg').textContent='The passcodes don’t match.';return}
+var salt=b64(crypto.getRandomValues(new Uint8Array(12)));hashPc(p,salt).then(function(r){LS={salt:salt,h:r.h,face:null,f:0,u:0};saveLS();vk=r.key;faceMode='enroll';$('lockF').hidden=true;$('faceRow').hidden=false;$('faceBtn').textContent='Enable device unlock';$('lockMsg').textContent='Passcode created. Add device unlock as a second check? Your device will use Face ID, a fingerprint or its PIN, depending on what it supports.'});return}
+if(Date.now()<(LS.u||0)){$('lockMsg').textContent='Too many attempts. Try again in '+Math.ceil((LS.u-Date.now())/1000)+' seconds.';return}
+hashPc(p,LS.salt).then(function(r){if(r.h!==LS.h){LS.f=(LS.f||0)+1;if(LS.f>=5)LS.u=Date.now()+Math.min(3600000,30000*Math.pow(2,LS.f-5));saveLS();$('lockMsg').textContent='Wrong passcode.';$('pc').value='';return}
+LS.f=0;LS.u=0;saveLS();vk=r.key;if(!LS.face)return openApp();faceMode='verify';$('lockF').hidden=true;$('faceRow').hidden=false;$('faceSkip').hidden=false;$('faceSkip').textContent='Turn off device unlock and continue';$('faceBtn').textContent='Verify with your device';$('lockMsg').textContent='Passcode accepted. Now confirm it’s you.'})});
+$('faceBtn').addEventListener('click',function(){var m=faceMode;$('lockMsg').textContent='Waiting for your device…';Promise.race([(m==='enroll'?faceEnroll():faceVerify()),new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},20000)})]).then(openApp).catch(function(){if(m==='enroll'){$('lockMsg').textContent='Device unlock isn’t available in this viewer, so your passcode alone protects the dashboard.';$('faceBtn').hidden=true;$('faceSkip').textContent='Continue with passcode only'}else{$('lockMsg').textContent='Device check didn’t pass. Try again, or turn device unlock off and continue with your passcode.';$('faceSkip').hidden=false;$('faceSkip').textContent='Turn off device unlock and continue'}})});
+$('faceSkip').addEventListener('click',function(){if(faceMode==='verify'&&LS){LS.face=null;saveLS()}openApp()});
+$('lockReset').addEventListener('click',function(){var b=$('lockReset');if(b.textContent!=='Tap again to erase all data and reset the lock'){b.textContent='Tap again to erase all data and reset the lock';return}
+try{Object.keys(RLS).forEach(function(k){if(k.indexOf(KEY)===0)RLS.removeItem(k)})}catch(e){}location.reload()});
+$('lockNow').addEventListener('click',showLock);
+document.addEventListener('visibilitychange',function(){if(document.hidden)hiddenAt=Date.now();else if(unlocked&&hiddenAt&&Date.now()-hiddenAt>60000)showLock()});
+var lkStep=1,LKN=4;
+function lkRender(){var l=BK.on;$('linkF').hidden=l;$('linkDone').hidden=!l;$('linkFill').style.width=(l?100:(lkStep-1)/LKN*100)+'%';$('linkSteps').textContent=l?'Account linked.':'Step '+lkStep+' of '+LKN;
+[].forEach.call($('linkF').querySelectorAll('[data-s]'),function(d){d.hidden=Number(d.getAttribute('data-s'))!==lkStep});
+$('lkBack').hidden=lkStep===1;$('lkNext').textContent=['','Continue','Send OTP','Verify OTP','Link account'][lkStep];
+$('linkSum').textContent=l?BK.bank+' is linked (demo feed). Last synced '+(BK.last||'just now')+'. Access: transaction history and automatic categorizing.':''}
+$('lkBack').addEventListener('click',function(){if(lkStep>1){lkStep--;$('linkMsg').textContent='';lkRender()}});
+$('linkF').addEventListener('submit',function(e){e.preventDefault();var m=$('linkMsg');
+if(lkStep===2&&!/^[6-9]\d{9}$/.test($('lkPhone').value)){m.textContent='Enter the 10-digit mobile number registered with your bank.';return}
+if(lkStep===3&&$('lkOtp').value!=='123456'){m.textContent='That OTP isn’t right. In this demo, use 123456.';return}
+if(lkStep===4){if(!$('lkC1').checked||!$('lkC2').checked){m.textContent='Tick both permissions to link your account.';return}
+BK={on:true,bank:$('bankSel').value};var n=pullBank(3).length;saveBK();$('lkPhone').value='';$('lkOtp').value='';$('lkC1').checked=false;$('lkC2').checked=false;lkStep=1;m.textContent='Linked. Detected '+n+' recent transactions.';$('bankMsg').textContent=m.textContent;bankUI();render();return}
+lkStep++;m.textContent=lkStep===3?'OTP sent to the number ending '+$('lkPhone').value.slice(-4)+' (demo).':'';lkRender()});
+$('syncNow').addEventListener('click',function(){if(!BK.on)return;var m;if(Math.random()<.6)m='New bank transaction detected: '+pullBank(1)[0]+'.';else{BK.last=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});m='Synced. No new transactions.'}saveBK();$('linkMsg').textContent=m;$('bankMsg').textContent=m;bankUI();render()});
+$('bankBtn').addEventListener('click',function(){$('linkMsg').textContent='Bank unlinked.'});
+var PAGE='dashboard',TITLES={dashboard:'Dashboard',transactions:'Transactions',bills:'Bills and reserves',goals:'Saving goals',mira:'Mira AI',settings:'Settings',notifications:'Notifications',profile:'My profile'};
+function go(p){$('app').classList.remove('mo');PAGE=TITLES[p]?p:'dashboard';[].forEach.call($('pg').querySelectorAll('[data-pg]'),function(el){el.hidden=el.getAttribute('data-pg')!==PAGE});[].forEach.call($('side').querySelectorAll('button[data-pg]'),function(b){var on=b.getAttribute('data-pg')===PAGE;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('pgTitle').textContent=TITLES[PAGE];window.scrollTo(0,0);miraTalk()}
+$('side').addEventListener('click',function(e){var b=e.target.closest('button[data-pg]');if(b)go(b.getAttribute('data-pg'))});
+var PR={theme:'system',alerts:true,goal:true,bank:true,seen:[],name:'',mail:''},curNotes=[];
+function applyPrefs(){var r=document.documentElement;if(PR.theme==='light'||PR.theme==='dark')r.setAttribute('data-theme',PR.theme);else r.removeAttribute('data-theme');[].forEach.call(document.querySelectorAll('input[name="th"]'),function(i){i.checked=i.value===PR.theme});$('prAlerts').checked=PR.alerts!==false;$('prGoal').checked=PR.goal!==false;$('prBank').checked=PR.bank!==false;$('prLocal').checked=!!PR.local;$('pName').value=PR.name||'';$('pMail').value=PR.mail||'';voiceUI();navUI()}
+function loadPrefs(){PR={theme:'system',alerts:true,goal:true,bank:true,seen:[],name:'',mail:''};try{var p=JSON.parse(localStorage.getItem(KEY+'-prefs'));if(p&&typeof p==='object')for(var k in p)PR[k]=p[k]}catch(e){}applyPrefs()}
+function savePrefs(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify(PR))}catch(e){}}
+$('prF').addEventListener('change',function(){PR.theme=(document.querySelector('input[name="th"]:checked')||{}).value||'system';PR.alerts=$('prAlerts').checked;PR.goal=$('prGoal').checked;PR.bank=$('prBank').checked;PR.local=$('prLocal').checked;savePrefs();applyPrefs();render()});
+$('proF').addEventListener('submit',function(e){e.preventDefault();PR.name=$('pName').value.trim();PR.mail=$('pMail').value.trim();savePrefs();$('pMsg').textContent='Profile saved.';render()});
+$('notesRead').addEventListener('click',function(){PR.seen=curNotes.map(function(n){return n.id}).concat(PR.seen||[]).filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,300);savePrefs();render()});
+function card(t,x){return '<div class="rec"><b>'+t+'</b><p>'+x+'</p></div>'}
+function mon(d){return d.toLocaleString('en-IN',{month:'long',year:'numeric'})}
+function recsHTML(s,sv){var g=G.goal,toGo=Math.max(0,g-sv),mr=12-M,ps=Math.max(0,INCOME-s.proj);
+if(toGo<=0)return card('Goal reached','You’ve saved '+inr(sv)+', which covers your goal of '+inr(g)+'. Raise the goal above if you want to keep going.');
+var need=toGo/mr,gap=Math.max(0,need-ps),o=[];
+o.push(card('1. Change the monthly amount',gap<=0?'You need about '+inr(need)+' a month to finish by December and are on pace to save about '+inr(ps)+', so you’re on track.':'To finish by December you need to save about '+inr(need)+' a month. At your current pace of about '+inr(ps)+' you’d fall '+inr(gap)+' a month short, so raise your monthly saving by '+inr(gap)+'.'));
+var tm;if(ps<=0)tm='At your current spending nothing is left to save each month, so no date is reachable yet. Reduce spending first.';
+else{var n=Math.ceil(toGo/ps),d=new Date(Y,M+n-1,1);tm=n<=mr?'At about '+inr(ps)+' a month you’d reach it in '+n+' month'+(n>1?'s':'')+' ('+mon(d)+'), inside this year.':'At about '+inr(ps)+' a month you’d reach it in '+n+' months (around '+mon(d)+'), which is '+(n-mr)+' month'+(n-mr>1?'s':'')+' after December. Either move the goal date to then, or lower the goal to about '+inr(sv+ps*mr)+' for this year.'}
+o.push(card('2. Change the time frame',tm));
+var save=0,flex=CATS.filter(function(c){return c!=='Rent'&&c!=='Bills'}).map(function(c){return{c:c,p:s.by[c]*DIM/Math.max(T,1)}}).sort(function(a,b){return b.p-a.p}).slice(0,3);
+var names=flex.map(function(f){save+=f.p*.15;return f.c+' (about '+inr(f.p)+' a month)'}).join(', '),ps2=ps+save;
+o.push(card('3. Trim your heaviest spending',save>0?'Your biggest flexible spending is '+names+'. Cutting each by 15% would free about '+inr(save)+' a month'+(ps2>=need?', which on its own gets you to your goal by December.':', lifting your pace to about '+inr(ps2)+' a month and shrinking the monthly shortfall to '+inr(Math.max(0,need-ps2))+'.'):'There isn’t enough flexible spending yet to suggest cuts.'));
+return o.join('')}
+function buildNotes(s,sv){var n=[];
+if(PR.alerts!==false){CATS.forEach(function(c){var b=BUD[c];if(s.by[c]>b)n.push({id:'over-'+c+'-'+MK,lv:'warn',t:c+' is over budget',d:'You’ve spent '+inr(s.by[c])+' against a budget of '+inr(b)+'.'});else if(c!=='Rent'&&b>0&&s.by[c]/b>.8)n.push({id:'near-'+c+'-'+MK,lv:'info',t:c+' is close to its limit',d:'You’ve used '+Math.round(s.by[c]/b*100)+'% of your '+inr(b)+' budget.'})});
+if(s.proj>s.totalBud)n.push({id:'pace-'+MK,lv:'warn',t:'You’re on pace to overspend',d:'At this rate you’ll spend about '+inr(s.proj)+' against a budget of '+inr(s.totalBud)+'.'})}
+if(PR.alerts!==false){if(s.safe<0)n.push({id:'safe-'+MK+'-'+Math.floor(-s.safe/1000),lv:'warn',t:'Safe to spend is negative',d:'After unpaid bills and pending payments you’re '+inr(-s.safe)+' short.'});OB.bills.forEach(function(b){var dd=Math.min(b.due,DIM);if(!(b.paid&&b.paid[MK])&&dd-T<=3)n.push({id:'bill-'+b.id+'-'+MK,lv:'warn',t:b.name+(dd<T?' is overdue':' is due soon'),d:inr(b.amt)+', due on day '+dd+' of the month.'})})}
+if(PR.goal!==false){var pc=G.goal>0?Math.min(100,Math.round(sv/G.goal*100)):0;n.push({id:'goal-'+Math.floor(pc/10),lv:'info',t:'Savings goal at '+pc+'%',d:inr(Math.max(0,G.goal-sv))+' to go for this year’s goal.'})}
+if(PR.bank!==false)tx.filter(function(t){return t.src==='bank'}).slice(-3).reverse().forEach(function(t){n.push({id:'bank-'+t.id,lv:'info',t:'New demo bank transaction',d:t.desc+', '+inr(t.amt)+', filed under '+t.cat+'.'})});
+return n}
+function renderPages(s,sv){var g=G.goal,pct=g>0?Math.min(100,Math.round(sv/g*100)):0;
+$('gGoal').textContent=inr(g);$('gSaved').textContent=inr(sv);$('gToGo').textContent=inr(Math.max(0,g-sv));$('gFunds').textContent=inr(Math.max(0,s.left));$('gFill').style.width=pct+'%';$('gPct').textContent=pct+'% of your yearly goal is saved.';
+$('recs').innerHTML=recsHTML(s,sv);
+var ns=buildNotes(s,sv),seen=PR.seen||[],un=ns.filter(function(n){return seen.indexOf(n.id)<0}).length;curNotes=ns;
+$('nBadge').hidden=!un;$('nBadge').textContent=un;
+$('notesList').innerHTML=ns.map(function(n){return '<div class="note-i '+n.lv+(seen.indexOf(n.id)<0?' unread':'')+'"><b>'+esc(n.t)+'</b><div>'+esc(n.d)+'</div></div>'}).join('')||'<div class="note">Nothing to report right now.</div>';
+$('pBank').textContent=BK.on?'Linked account: '+BK.bank+' (demo feed).':'No bank account linked yet. You can link one in Settings.';
+$('sideName').textContent=PR.name||'';renderObl(s)}
+var chat=[];
+function addMsg(r,t){var d=document.createElement('div');d.className='msg '+(r==='u'?'u':'m');d.textContent=t;$('chatLog').appendChild(d);$('chatLog').scrollTop=$('chatLog').scrollHeight;return d}
+function greet(){addMsg('m','Hi, I’m Mira. How can I help?')}
+function chatCtx(){var s=stats(),sv=savedSoFar();return{month:now.toLocaleString('en-IN',{month:'long'}),dayOfMonth:T,daysInMonth:DIM,monthlyIncome:INCOME,spentSoFar:s.spent,fundsAvailable:s.left,safeToSpend:s.safe,unpaidBills:s.bills,pendingPayments:s.pend,savingsSetAsideThisMonth:svMonth(),emergencySetAsideThisMonth:emMonth(),emergencyFundTotal:emTotal(),totalBudget:s.totalBud,projectedMonthSpend:Math.round(s.proj),byCategory:s.by,budgets:BUD,yearlySavingsGoal:G.goal,savedSoFar:Math.round(sv),monthsLeftInYear:12-M}}
+$('chatF').addEventListener('submit',function(e){e.preventDefault();var q=$('chatIn').value.trim();if(!q||$('chatSend').disabled)return;$('chatIn').value='';stopSay();addMsg('u',q);chat.push({r:'u',t:q});var el=addMsg('m','Thinking…');$('chatSend').disabled=true;
+var hist=chat.slice(-10).map(function(m){return (m.r==='u'?'User: ':'Mira: ')+m.t}).join('\n');
+(PR.local?Promise.resolve(null):getSample()).then(function(sm){if(!sm){localReply(el,q);return}
+return sm('You are Mira, the AI assistant inside the money app Monera. Answer only what the user actually asks, as briefly as the question allows. A greeting or small talk gets a short friendly reply with no financial facts, numbers or advice. Never volunteer figures, tips or follow-up questions that were not asked for. Use only the DATA below and the conversation; if something is not in the data, say so. Judge whether something is affordable against safeToSpend, not raw fundsAvailable. For investing, tax, loan or legal questions, say you can’t advise and suggest a licensed professional. Currency is Indian rupees (₹). Plain text, no markdown, under 100 words. You are not a licensed financial advisor.\nDATA: '+JSON.stringify(chatCtx())+'\nCONVERSATION:\n'+hist+'\nMira:',{modelTier:'default',cache:false,onText:function(r){el.textContent=r.text}}).then(function(r){el.textContent=r.text;chat.push({r:'m',t:r.text});say(r.text)})
+}).catch(function(){localReply(el,q)}).then(function(){$('chatSend').disabled=false;$('chatLog').scrollTop=$('chatLog').scrollHeight})});
+[].forEach.call(document.querySelectorAll('.chip'),function(b){b.addEventListener('click',function(){$('chatIn').value=b.getAttribute('data-q');$('chatF').dispatchEvent(new Event('submit',{cancelable:true}))})});
+$('chatClear').addEventListener('click',function(){chat=[];$('chatLog').textContent='';greet();dashUsed=false;$('dashQ').textContent='';$('dashAns').textContent='';$('dashHint').hidden=true;$('dashIn').placeholder='Ask Mira a quick question'});
+var greeted=false;
+var FEM=/heera|veena|neerja|swara|kalpana|priya|zira|samantha|aria|jenny|karen|tessa|moira|fiona|victoria|susan|hazel|libby|sonia|natasha|female|woman/i;
+function pickVoice(){try{var en=(speechSynthesis.getVoices()||[]).filter(function(v){return /^en/i.test(v.lang)}),f=en.filter(function(v){return FEM.test(v.name)});return f.filter(function(v){return /en[-_]IN/i.test(v.lang)})[0]||f[0]||null}catch(e){return null}}
+function say(t){if(PR.voice===false||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t),v=pickVoice();u.lang='en-IN';if(v){u.voice=v;u.lang=v.lang}else u.pitch=1.25;speechSynthesis.speak(u)}catch(e){}}
+function stopSay(){try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function voiceUI(){var on=PR.voice!==false;$('voiceBtn').textContent=on?'🔊 Mira speaks replies: On':'🔇 Mira speaks replies: Off';$('voiceBtn').setAttribute('aria-pressed',on);$('voiceMsg').textContent=window.speechSynthesis?'':'Spoken replies aren’t supported in this browser.'}
+$('voiceBtn').addEventListener('click',function(){PR.voice=PR.voice===false;savePrefs();voiceUI();if(PR.voice)say('Voice is on.');else stopSay()});
+function miraTalk(){if(PAGE==='mira'){if(!greeted){greeted=true;say('Hi, I’m Mira. How can I help?')}}else stopSay()}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+$('micBtn').addEventListener('click',function(){var m=$('voiceMsg');if(!SR){m.textContent='Voice input isn’t supported in this browser. You can type instead.';return}
+if(rec){rec.stop();return}
+stopSay();rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;
+rec.onstart=function(){$('micBtn').textContent='⏹';m.textContent='Listening…'};
+rec.onresult=function(e){$('chatIn').value=e.results[0][0].transcript;$('chatF').dispatchEvent(new Event('submit',{cancelable:true}))};
+rec.onerror=function(e){m.textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'Microphone access was blocked, so you can type instead.':'Couldn’t hear that. Try again or type.'};
+rec.onend=function(){rec=null;$('micBtn').textContent='🎤';if(m.textContent==='Listening…')m.textContent=''};
+try{rec.start()}catch(e){rec=null;m.textContent='Couldn’t start the microphone.'}});
+function navUI(){$('app').classList.toggle('sc',!!PR.sc);var mo=window.matchMedia('(max-width:820px)').matches;$('navTgl').setAttribute('aria-expanded',mo?$('app').classList.contains('mo'):!PR.sc)}
+$('navTgl').addEventListener('click',function(){if(window.matchMedia('(max-width:820px)').matches)$('app').classList.toggle('mo');else{PR.sc=!PR.sc;savePrefs()}navUI()});
+$('bd').addEventListener('click',function(){$('app').classList.remove('mo');navUI()});
+voiceUI();navUI();
+function localReply(el,q){var t=miraLocal(q);el.textContent=t;chat.push({r:'m',t:t});say(t)}
+function parseAmt(q){var m,best=0,re=/(?:₹|rs\.?\s*|inr\s*)?(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakhs?|crores?|cr)?(?![a-z])/gi;
+while((m=re.exec(q))){var v=parseFloat(m[1].replace(/,/g,'')),u=(m[2]||'').toLowerCase();if(u==='k'||u==='thousand')v*=1000;else if(u.charAt(0)==='l')v*=100000;else if(u.charAt(0)==='c')v*=10000000;if(v>best)best=v}return best}
+function facts(){var s=stats(),sv=savedSoFar(),g=G.goal,mr=12-M,toGo=Math.max(0,g-sv),ps=Math.max(0,INCOME-s.proj);return{s:s,sv:sv,g:g,mr:mr,toGo:toGo,ps:ps,dl:Math.max(DIM-T,1),need:toGo/mr,yp:sv+Math.max(0,ps-movedNow())+(mr-1)*ps}}
+function top3(f){return CATS.filter(function(c){return c!=='Rent'&&c!=='Bills'}).map(function(c){return{c:c,p:f.s.by[c]*DIM/Math.max(T,1)}}).sort(function(a,b){return b.p-a.p}).slice(0,3)}
+function miraLocal(q){var t=q.toLowerCase().trim(),f=facts(),s=f.s,amt=parseAmt(q),up=s.totalBud?Math.round(s.spent/s.totalBud*100):0,pct=f.g>0?Math.min(100,Math.round(f.sv/f.g*100)):0;
+function has(re){return re.test(t)}
+if(has(/^(hi+|hello+|hey+|namaste|yo|sup)\b/))return 'Hi! How can I help?';
+var gm=t.match(/^good (morning|afternoon|evening|night)/);if(gm)return 'Good '+gm[1]+'! How can I help?';
+if(has(/how are you|how's it going|how’s it going/))return 'I’m doing well, thanks. How can I help?';
+if(has(/^(thanks|thank you|thx|ty)\b/))return 'You’re welcome!';
+if(has(/^(bye|goodbye|see you|cya)\b/))return 'Bye! I’m here whenever you need me.';
+if(has(/what can you|^help|how do you work/))return 'I can help with your spending, budget, savings goal, or a purchase you’re considering.';
+if(has(/\bbills?\b|\bdue\b|\bpending\b|\bupcoming\b|\bowe\b/)){var nb=OB.bills.filter(function(b){return t.indexOf(b.name.toLowerCase().split(' ')[0])>=0})[0];if(nb)return 'Your '+nb.name+' of '+inr(nb.amt)+' is due on day '+Math.min(nb.due,DIM)+' of the month'+(nb.paid&&nb.paid[MK]?' and is already paid this month.':'.');return 'You have '+inr(s.bills)+' in unpaid bills and '+inr(s.pend)+' in pending payments.'}
+if(has(/\binvest|\bstocks?\b|mutual fund|\bsip\b|crypto|bitcoin|\btax|\bitr\b|\bloans?\b|\bemi\b|mortgage|insurance|\blegal/))return 'That goes beyond what I can judge from your budget, and I’m not a licensed advisor. A SEBI-registered advisor, tax professional or your bank can help with that. I can tell you what’s safe to spend or save.';
+if(amt>=100&&has(/afford|buy|purchase|spend|trip|can i|should i|worth|cost|pay for/)){var cat=ruleCat(q),sf=s.safe,left=sf-amt,after=f.yp-amt;
+if(amt>sf)return amt>s.left?'Not right now. '+inr(amt)+' is more than the '+inr(Math.max(0,s.left))+' you have in total.':'Not comfortably. Your safe-to-spend is '+inr(Math.max(0,sf))+' after unpaid bills and pending payments, so '+inr(amt)+' would dip into money that’s already spoken for.';
+var r='Yes, it fits within your safe-to-spend of '+inr(sf)+'. You’d have '+inr(left)+' of it left for the next '+f.dl+(f.dl>1?' days.':' day.');
+if(cat&&amt>BUD[cat]-s.by[cat])r+=' It would put '+cat+' '+inr(amt-Math.max(0,BUD[cat]-s.by[cat]))+' over its monthly budget.';
+if(f.toGo>0&&f.yp>=f.g&&after<f.g)r+=' It would also leave your yearly goal about '+inr(f.g-after)+' short.';
+return r}
+if(has(/safe to spend|safely|safe amount/))return 'You have '+inr(Math.max(0,s.safe))+' safe to spend'+(s.safe<0?', and you’re '+inr(-s.safe)+' short after your obligations.':' after unpaid bills and pending payments.');
+if(has(/overspen|over budget|over my|exceed/)){var ov=CATS.filter(function(c){return s.by[c]>BUD[c]});return ov.length?'Over budget: '+ov.map(function(c){return c+' by '+inr(s.by[c]-BUD[c])}).join(', ')+'.':'Nothing is over budget yet.'}
+if(has(/where.*(spend|money)|biggest|top expense|most|categor|breakdown/)){var rows=CATS.map(function(c){return{c:c,s:s.by[c]}}).sort(function(a,b){return b.s-a.s});return 'Your top spending is '+rows[0].c+' ('+inr(rows[0].s)+'), then '+rows[1].c+' ('+inr(rows[1].s)+') and '+rows[2].c+' ('+inr(rows[2].s)+').'}
+var pm=t.match(/(\d{1,3})\s*%/),cg=CATS.filter(function(c){return t.indexOf(c.toLowerCase())>=0})[0];
+if(pm&&cg&&has(/cut|reduce|trim|lower|less/)){var cp=s.by[cg]*DIM/Math.max(T,1);return 'Cutting '+cg+' by '+pm[1]+'% would free about '+inr(cp*pm[1]/100)+' a month.'}
+if(amt>=100&&has(/save.*(more|extra)|extra|more per month|more a month/)){if(f.toGo<=0)return 'Your goal is already met.';var np=f.ps+amt,nn=Math.ceil(f.toGo/np);return 'Saving '+inr(amt)+' more a month (about '+inr(np)+' in total) would reach your goal in '+nn+' month'+(nn>1?'s':'')+', around '+mon(new Date(Y,M+nn-1,1))+'.'}
+if(has(/when.*(goal|reach|hit|finish|done)/)){if(f.toGo<=0)return 'You’ve already reached your goal.';if(f.ps<=0)return 'At your current pace nothing is left to save, so there’s no date yet.';var wn=Math.ceil(f.toGo/f.ps);return 'At about '+inr(f.ps)+' a month you’d reach it in '+wn+' month'+(wn>1?'s':'')+', around '+mon(new Date(Y,M+wn-1,1))+'.'}
+if(has(/savings rate|how much (do|can|will) i save|save per month|save each month/))return 'You’re on pace to save about '+inr(f.ps)+' a month, roughly '+Math.round(f.ps/INCOME*100)+'% of your income.';
+if(has(/emergency/))return 'You have '+inr(emTotal())+' in your emergency fund. A common rule of thumb is 3 to 6 months of expenses, which for you is about '+inr(s.proj*3)+' to '+inr(s.proj*6)+'.';
+if(has(/reduce|cut |trim|tips|advice|improve|save more|sooner|faster|reach|achieve|plan/)){if(f.toGo<=0)return 'Your yearly goal is already met.';var gap=Math.max(0,f.need-f.ps);if(gap<=0)return 'You’re already on pace to reach your goal by December.';
+var tp=top3(f),c15=0;tp.forEach(function(x){c15+=x.p*.15});return 'You need about '+inr(f.need)+' a month and are saving about '+inr(f.ps)+'. Trimming '+tp.map(function(x){return x.c}).join(', ')+' by 15% would free about '+inr(c15)+' a month.'}
+if(has(/goal|saving|savings|saved|target|yearly|annual|december/))return f.toGo<=0?'You’ve reached your goal of '+inr(f.g)+'.':'You’ve saved '+inr(f.sv)+' of '+inr(f.g)+' ('+pct+'%), with '+inr(f.toGo)+' to go.';
+if(has(/per day|a day|daily/))return 'You can safely spend about '+inr(Math.max(0,s.safe)/f.dl)+' a day for the rest of the month.';
+if(has(/budget|limit/))return 'Your monthly budget is '+inr(s.totalBud)+' and you’ve used '+up+'% of it.';
+if(has(/fund|balance|left|available|remaining|how much money|do i have|in my account/))return 'You have '+inr(s.left)+' available.';
+if(has(/income|salary|earn/))return 'Your monthly income is '+inr(INCOME)+'.';
+if(has(/transaction|recent|latest|history|bought/)){var rc=tx.slice().sort(function(a,b){return b.day-a.day||b.id-a.id}).slice(0,3);return rc.length?'Your latest: '+rc.map(function(x){return x.desc+' ('+inr(x.amt)+')'}).join(', ')+'.':'No transactions recorded yet.'}
+if(has(/bank|link|account|sync/))return BK.on?'Your '+BK.bank+' account is linked (demo feed).':'No bank account is linked yet. You can link one in Settings.';
+if(has(/project|forecast|month end|pace|predict/))return 'You’re on pace to spend about '+inr(s.proj)+' this month.';
+if(cg)return 'You’ve spent '+inr(s.by[cg])+' on '+cg+' so far, against a budget of '+inr(BUD[cg])+'.';
+return 'I’m not sure I got that. I can help with your spending, budget, savings goal or a purchase.'}
+var dashUsed=false;
+$('dashF').addEventListener('submit',function(e){e.preventDefault();var q=$('dashIn').value.trim();if(!q)return;
+if(dashUsed){$('dashIn').value='';greeted=true;go('mira');$('chatIn').value=q;$('chatF').dispatchEvent(new Event('submit',{cancelable:true}));return}
+if($('chatSend').disabled){$('dashQ').textContent='Mira is still answering. Give it a moment.';return}
+dashUsed=true;$('dashIn').value='';$('dashIn').placeholder='Ask another question to continue in Mira AI';$('dashHint').hidden=false;$('dashQ').textContent='You asked: '+q;
+$('chatIn').value=q;$('chatF').dispatchEvent(new Event('submit',{cancelable:true}));
+var b=$('chatLog').lastElementChild;$('dashAns').textContent=b.textContent;
+new MutationObserver(function(){$('dashAns').textContent=b.textContent}).observe(b,{childList:true,characterData:true,subtree:true})});
+var OB={bills:[],pend:[]};
+function seedObl(){return{bills:[{id:1,name:'Credit card bill',amt:4200,due:Math.min(DIM,T+2),paid:{}},{id:2,name:'Mobile recharge',amt:599,due:Math.min(DIM,T+4),paid:{}},{id:3,name:'Insurance premium',amt:1800,due:DIM,paid:{}}],pend:[{id:4,name:'Card payment (pending)',amt:1250}]}}
+function loadObl(){OB=seedObl();try{var o=JSON.parse(localStorage.getItem(KEY+'-obl'));if(o&&Array.isArray(o.bills)&&Array.isArray(o.pend))OB={bills:o.bills,pend:o.pend}}catch(e){}}
+function saveObl(){try{localStorage.setItem(KEY+'-obl',JSON.stringify(OB))}catch(e){}}
+function obl(){var b=0,p=0;OB.bills.forEach(function(x){if(!(x.paid&&x.paid[MK]))b+=x.amt});OB.pend.forEach(function(x){p+=x.amt});return{bills:b,pend:p}}
+function sgn(n){return (n<0?'−':'')+inr(Math.abs(n))}
+function renderObl(s){var dl=Math.max(DIM-T,1),mn=now.toLocaleString('en-IN',{month:'short'});
+$('safeBig').textContent=inr(Math.max(0,s.safe));
+$('safeSub').textContent=s.safe<0?'You’re '+inr(-s.safe)+' short after your obligations.':'About '+inr(s.safe/dl)+' a day for the next '+dl+(dl>1?' days.':' day.');
+$('billsTop').textContent='Safe to spend right now: '+sgn(s.safe)+'.';
+var rows=[['Funds available',s.left],['Unpaid bills',-s.bills],['Pending payments',-s.pend]];
+$('safeBrk').innerHTML=rows.map(function(r){return '<div class="tx"><span>'+r[0]+'</span><span>'+sgn(r[1])+'</span></div>'}).join('')+'<div class="tx"><b>Safe to spend</b><b>'+sgn(s.safe)+'</b></div>'+(movedNow()?'<div class="note" style="margin-top:6px">Already set aside this month and not counted above: '+inr(svMonth())+' savings, '+inr(emMonth())+' emergency fund.</div>':'');
+var logs=SV.log.filter(function(l){return l.mk===MK}).slice().reverse();
+$('sSav').textContent=inr(svTotal());$('sEm').textContent=inr(emTotal());$('sMonth').textContent=inr(movedNow());
+$('saLog').innerHTML=logs.length?logs.map(function(l){return '<div class="tx"><span>'+(l.kind==='savings'?'Savings':'Emergency fund')+'<br><small>Set aside on day '+l.day+'</small></span><span>'+inr(l.amt)+' <button type="button" data-a="undo" data-id="'+l.id+'">Undo</button></span></div>'}).join(''):'<div class="note">Nothing set aside yet this month.</div>';
+$('saPrev').textContent=savPrevTxt();$('emPrev').textContent=emPrevTxt();
+$('billList').innerHTML=OB.bills.length?OB.bills.map(function(b){var dd=Math.min(b.due,DIM),pd=b.paid&&b.paid[MK];return '<div class="tx"><span>'+esc(b.name)+'<br><small>'+(pd?'Paid this month':'Due '+dd+' '+mn+(dd<T?', overdue':''))+'</small></span><span>'+inr(b.amt)+' '+(pd?'':'<button type="button" data-a="pay" data-id="'+b.id+'">Mark paid</button> ')+'<button type="button" data-a="del" data-id="'+b.id+'" aria-label="Delete '+esc(b.name)+'">Delete</button></span></div>'}).join(''):'<div class="note">No bills added.</div>';
+$('pendList').innerHTML=OB.pend.length?OB.pend.map(function(b){return '<div class="tx"><span>'+esc(b.name)+'</span><span>'+inr(b.amt)+' <button type="button" data-a="clr" data-id="'+b.id+'">Cleared</button> <button type="button" data-a="del" data-id="'+b.id+'" aria-label="Delete '+esc(b.name)+'">Delete</button></span></div>'}).join(''):'<div class="note">No pending payments.</div>'}
+$('billList').addEventListener('click',function(e){var a=e.target.getAttribute('data-a'),id=Number(e.target.getAttribute('data-id'));if(!a)return;var i=OB.bills.findIndex(function(b){return b.id===id});if(i<0)return;var b=OB.bills[i];
+if(a==='pay'){b.paid=b.paid||{};b.paid[MK]=true;tx.push({id:Date.now(),day:T,cat:'Bills',amt:b.amt,desc:b.name,src:'manual'});save()}else OB.bills.splice(i,1);saveObl();render()});
+$('pendList').addEventListener('click',function(e){var a=e.target.getAttribute('data-a'),id=Number(e.target.getAttribute('data-id'));if(!a)return;var i=OB.pend.findIndex(function(b){return b.id===id});if(i<0)return;var b=OB.pend[i];
+if(a==='clr'){tx.push({id:Date.now(),day:T,cat:ruleCat(b.name)||'Other',amt:b.amt,desc:b.name.replace(/\s*\(pending\)/i,''),src:'manual'});save()}OB.pend.splice(i,1);saveObl();render()});
+$('billF').addEventListener('submit',function(e){e.preventDefault();var n=$('blName').value.trim(),a=Math.round(Number($('blAmt').value)),d=Math.round(Number($('blDue').value));if(!n||!(a>0)||!(d>=1&&d<=31))return;OB.bills.push({id:Date.now(),name:n,amt:a,due:d,paid:{}});$('blName').value='';$('blAmt').value='';$('blDue').value='';saveObl();render()});
+$('pendF').addEventListener('submit',function(e){e.preventDefault();var n=$('pdName').value.trim(),a=Math.round(Number($('pdAmt').value));if(!n||!(a>0))return;OB.pend.push({id:Date.now(),name:n,amt:a});$('pdName').value='';$('pdAmt').value='';saveObl();render()});
+function savPrevTxt(){var v=Math.round(Number($('saAmt').value));if(!(v>0))return '';var s=stats();if(v>s.left)return 'That’s more than the '+inr(Math.max(0,s.left))+' in your funds.';var a=savedSoFar(),t='Funds available becomes '+inr(s.left-v)+'. Your yearly goal moves from '+pctOf(a)+'% to '+pctOf(a+v)+'%, with '+inr(Math.max(0,G.goal-a-v))+' to go.';if(v>s.safe)t+=' This dips into money held for bills and pending payments.';return t}
+function emPrevTxt(){var v=Math.round(Number($('emAmt').value));if(!(v>0))return '';var s=stats();if(v>s.left)return 'That’s more than the '+inr(Math.max(0,s.left))+' in your funds.';var t='Funds available becomes '+inr(s.left-v)+'. Your emergency fund becomes '+inr(emTotal()+v)+'.';if(v>s.safe)t+=' This dips into money held for bills and pending payments.';return t}
+function setAside(kind,inp){var v=Math.round(Number($(inp).value));if(!(v>0))return;var s=stats();if(v>s.left){$('coMsg').textContent='That’s more than the '+inr(Math.max(0,s.left))+' in your funds.';return}
+var a0=savedSoFar();if(kind==='savings')SV.m[MK]=(SV.m[MK]||0)+v;else SV.e[MK]=(SV.e[MK]||0)+v;SV.log.push({id:Date.now(),kind:kind,amt:v,day:T,mk:MK});saveSV();$(inp).value='';
+$('coMsg').textContent=kind==='savings'?'Set aside '+inr(v)+' for savings. Funds available is now '+inr(stats().left)+' and your yearly goal moved from '+pctOf(a0)+'% to '+pctOf(savedSoFar())+'%.':'Set aside '+inr(v)+' for your emergency fund. Funds available is now '+inr(stats().left)+' and your emergency fund is '+inr(emTotal())+'.';render()}
+$('saAmt').addEventListener('input',function(){$('coMsg').textContent='';render()});
+$('emAmt').addEventListener('input',function(){$('coMsg').textContent='';render()});
+$('saF').addEventListener('submit',function(e){e.preventDefault();setAside('savings','saAmt')});
+$('emF').addEventListener('submit',function(e){e.preventDefault();setAside('emergency','emAmt')});
+$('saLog').addEventListener('click',function(e){if(e.target.getAttribute('data-a')!=='undo')return;var id=Number(e.target.getAttribute('data-id')),i=SV.log.findIndex(function(l){return l.id===id&&l.mk===MK});if(i<0)return;var l=SV.log[i];if(l.kind==='savings')SV.m[MK]=Math.max(0,(SV.m[MK]||0)-l.amt);else SV.e[MK]=Math.max(0,(SV.e[MK]||0)-l.amt);SV.log.splice(i,1);saveSV();$('coMsg').textContent='Undone. '+inr(l.amt)+' is back in your funds.';render()});
+$('goBills').addEventListener('click',function(){go('bills')});
+function allTx(){return tx.concat(SV.log.filter(function(l){return l.mk===MK}).map(function(l){return{id:l.id,day:l.day,desc:l.kind==='savings'?'Set aside for savings':'Set aside for emergency fund',cat:'Transfer',amt:l.amt,tr:true}}))}
+try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
+function busyLock(b){$('lockBtn').disabled=b;$('lockBtn').textContent=b?'Working…':($('pc2').hidden?'Unlock':'Create passcode')}
+var _hp=hashPc;hashPc=function(p,s){busyLock(true);var pr;try{pr=_hp(p,s)}catch(e){pr=Promise.reject(e)}return pr.then(function(r){busyLock(false);return r},function(e){busyLock(false);throw e})};
+function lockErr(){if(unlocked)return;busyLock(false);$('lockMsg').textContent='Something went wrong. Please try again.'}
+window.addEventListener('unhandledrejection',lockErr);window.addEventListener('error',lockErr);
+$('pcShow').addEventListener('change',function(){var t=this.checked?'text':'password';$('pc').type=t;$('pc2').type=t});
+go('dashboard');greet();
+var idleT;function idle(){clearTimeout(idleT);if(unlocked)idleT=setTimeout(showLock,300000)}
+['click','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,idle,{passive:true})});
+lkRender();
+showLock();
+})();
+</script>
+</body>
+</html>
